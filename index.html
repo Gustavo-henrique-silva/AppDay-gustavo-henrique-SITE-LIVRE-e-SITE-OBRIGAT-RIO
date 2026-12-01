@@ -1,26 +1,37 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <title>Santos Católicos | Tecnologia e Fé</title>
+  <title>Portal Unificado | Fé, Tecnologia & Batalhas</title>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="css/bootstrap.css" rel="stylesheet">
 
   <style>
     :root {
+      /* Paleta Santos Católicos */
       --tech-cyan: #00e5ff;
       --tech-cyan-light: #7df3ff;
       --tech-gold: #ffd700;
       --tech-gold-soft: #f3c64f;
-
       --tech-blue-900: #020a1f;
       --tech-blue-800: #04122e;
       --tech-blue-700: #081c47;
       --tech-blue-600: #0d2a6b;
       --tech-blue-500: #1e6bff;
-
       --tech-text: #e6eefc;
       --tech-text-soft: #9fb4d3;
+
+      /* Paleta Guerra Santa */
+      --gs-gold: #d4af37;
+      --gs-gold-light: #f3e5ab;
+      --gs-amber: #b86b11;
+      --gs-fire: #e25822;
+      --gs-dark-900: #0d0907;
+      --gs-dark-800: #18110d;
+      --gs-dark-700: #261b14;
+      --gs-dark-600: #38271d;
+      --gs-text: #f2e8dc;
+      --gs-text-soft: #bfa893;
     }
 
     * { box-sizing: border-box; }
@@ -32,10 +43,9 @@
       overflow-x: hidden;
     }
 
-    body {
-      padding-top: 70px; /* Altura ajustada para evitar excesso de espaço no topo */
-      max-width: 100%;
-      overflow-x: hidden;
+    /* TEMAS DINÂMICOS DO BODY */
+    body.tema-santos {
+      padding-top: 70px;
       color: var(--tech-text);
       background-color: var(--tech-blue-900);
       background-image:
@@ -44,13 +54,25 @@
         linear-gradient(180deg, var(--tech-blue-800) 0%, var(--tech-blue-900) 100%);
       background-attachment: fixed;
       min-height: 100vh;
+      transition: background 0.4s ease;
     }
 
-    a:focus-visible,
-    button:focus-visible {
-      outline: 3px solid var(--tech-cyan-light);
-      outline-offset: 2px;
+    body.tema-guerra {
+      padding-top: 80px;
+      color: var(--gs-text);
+      background-color: var(--gs-dark-900);
+      background-image:
+        radial-gradient(ellipse at 15% 0%, rgba(226, 88, 34, .22) 0%, transparent 55%),
+        radial-gradient(ellipse at 90% 45%, rgba(212, 175, 55, .14) 0%, transparent 50%),
+        linear-gradient(180deg, var(--gs-dark-800) 0%, var(--gs-dark-900) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      transition: background 0.4s ease;
     }
+
+    /* ESTILOS COMUNS E COMPONENTES */
+    .view-secao { display: none; }
+    .view-secao.ativo { display: block; }
 
     .navbar-santos {
       min-height: 70px;
@@ -59,14 +81,14 @@
       box-shadow: 0 4px 24px rgba(0, 229, 255, .15);
     }
 
-    .navbar-brand {
-      display: flex;
-      align-items: center;
-      padding: 0;
+    .navbar-gs {
+      min-height: 80px;
+      background: linear-gradient(90deg, var(--gs-dark-900) 0%, var(--gs-dark-700) 55%, var(--gs-dark-600) 100%);
+      border-bottom: 2px solid var(--gs-gold);
+      box-shadow: 0 4px 24px rgba(212, 175, 55, .18);
     }
 
-    .logo-navbar,
-    .navbar-brand img {
+    .logo-navbar {
       display: block;
       width: 52px;
       height: 52px;
@@ -76,86 +98,36 @@
       box-shadow: 0 0 14px rgba(255, 215, 0, .45);
     }
 
-    .navbar .nav-link {
-      color: var(--tech-cyan);
-      font-weight: 600;
-      letter-spacing: .04em;
-      padding: .5rem .9rem;
-      border-radius: 6px;
-      transition: color .2s, background-color .2s;
+    .logo-navbar-gs {
+      width: 62px;
+      height: 62px;
+      border-color: var(--gs-gold);
     }
 
-    .navbar .nav-link:hover,
-    .navbar .nav-link:focus {
-      color: var(--tech-gold);
-      background-color: rgba(30, 107, 255, .35);
-    }
+    .navbar-santos .nav-link { color: var(--tech-cyan); font-weight: 600; cursor: pointer; }
+    .navbar-santos .nav-link:hover { color: var(--tech-gold); }
+    .navbar-gs .nav-link { color: var(--gs-gold); font-weight: 600; cursor: pointer; }
+    .navbar-gs .nav-link:hover { color: var(--gs-gold-light); }
 
-    .navbar-toggler { border-color: var(--tech-gold); }
-
-    .btn-acao {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: .55rem 1.2rem;
-      font-size: .85rem;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
-      color: #fff;
-      background: linear-gradient(180deg, var(--tech-blue-500) 0%, #0f4fd6 100%);
-      border: 1px solid var(--tech-gold);
-      border-radius: 8px;
-      transition: transform .15s, box-shadow .15s, background .15s;
-      text-decoration: none;
-    }
-
-    .btn-acao:hover,
-    .btn-acao:focus {
-      color: #020a1f;
-      background: linear-gradient(180deg, var(--tech-gold) 0%, var(--tech-gold-soft) 100%);
-      box-shadow: 0 4px 14px rgba(255, 215, 0, .45);
-      transform: translateY(-1px);
-    }
-
-    /* Banner principal otimizado para evitar grandes espaços vazios */
-    .header-foto {
+    .header-foto-santos {
       background-image: url('images/Banner.santos.jpg');
       background-size: cover;
       background-position: center;
-      background-repeat: no-repeat;
       aspect-ratio: 21 / 5;
       min-height: 150px;
       border-bottom: 2px solid var(--tech-gold);
-      box-shadow: 0 10px 30px rgba(0, 229, 255, .15);
     }
 
-    .banner {
-      padding: 50px 0;
-      overflow: hidden;
+    .header-foto-gs {
+      background-image: url('images/banner guerra santa.jpg');
+      background-size: cover;
+      background-position: center;
+      aspect-ratio: 21 / 9;
+      min-height: 200px;
+      border-bottom: 2px solid var(--gs-gold);
     }
 
-    .banner h1 {
-      color: #fff;
-      line-height: 1.15;
-      text-shadow: 0 0 24px rgba(30, 107, 255, .6);
-    }
-
-    .banner .text-uppercase {
-      color: var(--tech-gold);
-      letter-spacing: .06em;
-    }
-
-    .banner .lead {
-      max-width: 650px;
-      color: var(--tech-text);
-    }
-
-    /* Logo redonda flutuante com proporção exata */
-    .santos-logo {
+    .santos-logo, .gs-logo {
       display: block;
       width: 100%;
       max-width: 280px;
@@ -164,335 +136,531 @@
       object-fit: cover;
       border-radius: 50%;
       border: 3px solid var(--tech-gold);
-      filter: drop-shadow(0 8px 25px rgba(0, 229, 255, .4));
-      animation: flutuar 3s ease-in-out infinite;
     }
 
-    @keyframes flutuar {
-      0%   { transform: translateY(0); }
-      50%  { transform: translateY(-8px); }
-      100% { transform: translateY(0); }
-    }
-
-    .titulo-destaque {
-      color: var(--tech-cyan);
-      font-weight: 700;
-      text-shadow: 0 0 18px rgba(0, 229, 255, .35);
-    }
-
-    .texto-suave { color: var(--tech-text-soft); }
-
-    #carouselSantos {
-      overflow: hidden;
-      border-radius: 12px;
-      border: 2px solid var(--tech-cyan);
-      box-shadow: 0 0 30px rgba(0, 229, 255, .15);
-    }
-
-    #carouselSantos .carousel-item img {
-      display: block;
+    .img-biografia-santo {
       width: 100%;
-      height: 400px;
+      max-height: 420px;
       object-fit: cover;
-      background-color: var(--tech-blue-800);
+      border-radius: 14px;
+      border: 2px solid var(--tech-gold);
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.25);
     }
 
-    #carouselSantos .carousel-caption {
-      background: rgba(2, 10, 31, 0.82);
-      border: 1px solid rgba(255, 215, 0, 0.4);
-      border-radius: 10px;
-      padding: 1rem;
-    }
-
-    #carouselSantos .carousel-indicators [data-bs-target] {
-      background-color: var(--tech-gold);
-    }
-
-    .card-group {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto 3rem;
-      padding: 0 1rem;
-      gap: 1.5rem;
-    }
+    .titulo-destaque { color: var(--tech-cyan); font-weight: 700; }
+    .titulo-dourado { color: var(--gs-gold); font-weight: 700; }
+    .texto-suave { color: var(--tech-text-soft); }
 
     .card-santo {
       background-color: var(--tech-blue-800);
       border: 1px solid var(--tech-cyan);
       border-radius: 12px !important;
       overflow: hidden;
-      box-shadow: 0 0 22px rgba(0, 229, 255, .10);
-      transition: transform .2s, box-shadow .2s, border-color .2s;
     }
 
-    .card-santo:hover {
-      transform: translateY(-4px);
-      border-color: var(--tech-gold);
-      box-shadow: 0 8px 28px rgba(255, 215, 0, .22);
+    .card-santo .card-img-top {
+      height: 190px;
+      object-fit: cover;
+      border-bottom: 1px solid rgba(0, 229, 255, 0.35);
     }
 
-    .card-santo .card-header {
-      color: var(--tech-gold);
-      font-weight: 600;
-      border-bottom: 1px solid rgba(0, 229, 255, .45);
-      background-color: rgba(0, 229, 255, .08);
+    .card-gs {
+      background-color: var(--gs-dark-800);
+      border: 1px solid var(--gs-gold);
+      border-radius: 12px !important;
+      overflow: hidden;
     }
 
-    .card-santo .card-title {
-      color: var(--tech-cyan);
-      font-weight: 700;
-    }
-
-    .card-santo .card-text {
-      color: var(--tech-text);
-    }
-
-    .card-santo .card-footer {
-      background: transparent;
-      border-top: 1px solid rgba(0, 229, 255, .25);
-    }
-
-    .btn-card-santo {
-      color: var(--tech-cyan);
-      font-weight: 600;
-      background: transparent;
-      border: 1px solid var(--tech-cyan);
-      border-radius: 8px;
-      padding: .45rem 1rem;
-      transition: background .15s, color .15s;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .btn-card-santo:hover,
-    .btn-card-santo:focus {
-      color: var(--tech-blue-900);
-      background: var(--tech-cyan);
-    }
-
-    /* Menu Lateral (Offcanvas) */
     .offcanvas-santos {
       background: linear-gradient(180deg, var(--tech-blue-800) 0%, var(--tech-blue-900) 100%);
       border-right: 2px solid var(--tech-gold);
-      box-shadow: 4px 0 30px rgba(0, 229, 255, 0.2);
       color: var(--tech-text);
     }
 
-    .offcanvas-santos .offcanvas-header {
-      border-bottom: 1px solid rgba(255, 215, 0, 0.3);
-      background-color: rgba(0, 229, 255, 0.05);
+    .offcanvas-gs {
+      background: linear-gradient(180deg, var(--gs-dark-800) 0%, var(--gs-dark-900) 100%);
+      border-right: 2px solid var(--gs-gold);
+      color: var(--gs-text);
     }
 
-    .offcanvas-santos .offcanvas-title {
-      color: var(--tech-gold);
+    .pergaminho-alistamento {
+      max-width: 920px;
+      padding: 2.8rem 2.2rem;
+      background: radial-gradient(circle at center, #261b12 0%, #160f0a 100%);
+      border: 2px solid #8c6d3f;
+      border-radius: 6px;
+    }
+
+    .input-pergaminho, .select-pergaminho {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      color: #fff6e5;
+      background: linear-gradient(180deg, #755b2b 0%, #59431d 100%);
+      border: 1.5px solid #d4af37;
+      border-radius: 5px;
+    }
+
+    .btn-alistar-fogo {
+      padding: 0.75rem 2rem;
       font-weight: 700;
-      text-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
-    }
-
-    .offcanvas-santos .btn-close {
-      filter: invert(1) drop-shadow(0 0 4px var(--tech-cyan));
-    }
-
-    .offcanvas-santos .list-group-item {
-      background-color: rgba(8, 28, 71, 0.6);
-      border: 1px solid rgba(0, 229, 255, 0.2);
-      color: var(--tech-text);
-      font-weight: 500;
-      border-radius: 8px !important;
-      margin-bottom: 0.5rem;
-      transition: all 0.2s;
-    }
-
-    .offcanvas-santos .list-group-item:hover {
-      background-color: rgba(0, 229, 255, 0.15);
-      color: var(--tech-gold);
-      border-color: var(--tech-gold);
-      transform: translateX(4px);
-    }
-
-    @media (max-width: 991.98px) {
-      body { padding-top: 65px; }
-      .navbar-santos { min-height: 65px; }
-      .logo-navbar, .navbar-brand img { width: 48px; height: 48px; }
-      .banner { padding: 40px 0; text-align: center; }
-      .banner h1 { font-size: 2.1rem; }
-      #carouselSantos .carousel-item img { height: 300px; }
+      color: #fff8e7;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, var(--gs-fire) 0%, #7d2506 50%, #c95b18 100%);
+      border: 2px solid #f0a830;
+      border-radius: 6px;
+      cursor: pointer;
     }
   </style>
 </head>
 
-<body data-bs-theme="dark">
-  <nav class="navbar navbar-expand-lg navbar-santos fixed-top text-uppercase">
-    <div class="container">
-      <!-- Botão para acionar o offcanvas -->
-      <button class="btn btn-card-santo me-3 py-1 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offCanvasMenu" aria-controls="offCanvasMenu" title="Abrir Menu Lateral">
-        ☰
-      </button>
+<body data-bs-theme="dark" class="tema-santos">
 
-      <a class="navbar-brand active" href="#">
-        <img src="images/logo.santos.jpg" alt="Logo Santos Católicos Tecnologia e Fé" class="logo-navbar">
-      </a>
-      <button class="navbar-toggler" type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#menuPrincipal"
-        aria-controls="menuPrincipal"
-        aria-expanded="false"
-        aria-label="Abrir Menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="menuPrincipal">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="carlo-acutis.html">Carlo Acutis</a></li>
-          <li class="nav-item"><a class="nav-link" href="isidoro.html">Isidoro</a></li>
-          <li class="nav-item"><a class="nav-link" href="sao-gabriel.html">Gabriel</a></li>
-        </ul>
-        <a href="#patronos" class="btn btn-acao">Conhecer Patronos</a>
-      </div>
-    </div>
-  </nav>
-  
-  <header class="header-foto" role="img" aria-label="Banner Santos Católicos Intercessores da Fé no Mundo Digital"></header>
-
-  <section class="banner">
-    <div class="container">
-      <div class="row align-items-center g-5">
-        <div class="col-lg-7">
-          <p class="text-uppercase small fw-semibold mb-2">Intercessores da Fé no Mundo Digital</p>
-          <h1 class="display-4 fw-bold">SANTOS CATÓLICOS & TECNOLOGIA</h1>
-          <p class="lead mb-0">
-            Inovação, fé, conexão e evangelização. Conheça a história dos santos e beatos que inspiram os cristãos
-            a usar a internet, a programação e os meios digitais como instrumentos de amor a Deus.
-          </p>
-        </div>
-        <div class="col-lg-5 text-center d-none d-lg-block">
-          <img src="images/logo.santos.jpg" alt="Emblema Santos Católicos Tecnologia e Fé" class="santos-logo">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="container pb-5" id="evangelizacao">
-    <div id="carouselSantos" class="carousel slide" data-bs-ride="carousel" data-bs-theme="light">
-      <div class="carousel-indicators">
-        <button type="button" data-bs-target="#carouselSantos" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-        <button type="button" data-bs-target="#carouselSantos" data-bs-slide-to="1" aria-label="Slide 2"></button>
-        <button type="button" data-bs-target="#carouselSantos" data-bs-slide-to="2" aria-label="Slide 3"></button>
-      </div>
-      <div class="carousel-inner">
-        <div class="carousel-item active">
-          <img src="images/Banner.santos.jpg" alt="Santos Católicos na Era Digital">
-          <div class="carousel-caption d-none d-md-block">
-            <h5 class="text-warning fw-bold">Cibersantidade</h5>
-            <p class="mb-0 text-light">A santidade vivida no dia a dia através do bom uso das redes sociais e da tecnologia.</p>
-          </div>
-        </div>
-        <div class="carousel-item">
-          <img src="images/canonização.avif" alt="São Carlo Acutis e a Eucaristia">
-          <div class="carousel-caption d-none d-md-block">
-            <h5 class="text-warning fw-bold">O Padroeiro da Internet</h5>
-            <p class="mb-0 text-light">Como um jovem programador usou seus conhecimentos web para catalogar milagres eucarísticos.</p>
-          </div>
-        </div>
-        <div class="carousel-item">
-          <img src="images/isidoro.jpg" alt="Santo Isidoro de Sevilha">
-          <div class="carousel-caption d-none d-md-block">
-            <h5 class="text-warning fw-bold">Conhecimento e Sabedoria</h5>
-            <p class="mb-0 text-light">Dos primeiros bancos de dados enciclopédicos da história à era da computação moderna.</p>
+  <!-- =================================================================
+       ESTRUTURA: SANTOS CATÓLICOS (HOME)
+       ================================================================= -->
+  <div id="secao-home-santos" class="view-secao ativo">
+    <nav class="navbar navbar-expand-lg navbar-santos fixed-top text-uppercase">
+      <div class="container">
+        <button class="btn btn-outline-info me-3 py-1 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offCanvasSantos">☰</button>
+        <a class="navbar-brand" onclick="mudarSecao('home-santos')" style="cursor:pointer;">
+          <img src="images/logo.santos.jpg" alt="Logo" class="logo-navbar">
+        </a>
+        <div class="collapse navbar-collapse" id="menuSantos">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" onclick="mudarSecao('carlo-acutis')">Carlo Acutis</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="mudarSecao('isidoro')">Isidoro</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="mudarSecao('sao-gabriel')">Gabriel</a></li>
+          </ul>
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-warning btn-sm fw-bold text-dark" onclick="mudarSecao('guerra-santa')">⚔️ Ir para Guerra Santa</button>
           </div>
         </div>
       </div>
-      <button class="carousel-control-prev" type="button" data-bs-target="#carouselSantos" data-bs-slide="prev">
-        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Anterior</span>
-      </button>
-      <button class="carousel-control-next" type="button" data-bs-target="#carouselSantos" data-bs-slide="next">
-        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-        <span class="visually-hidden">Próximo</span>
-      </button>
-    </div>
-  </section>
+    </nav>
+    
+    <header class="header-foto-santos"></header>
 
-  <!-- Cards dos Santos / Séries -->
-  <section class="container pb-4" id="patronos">
-    <h2 class="titulo-destaque mb-4">Patronos da Era Digital</h2>
-    <div class="card-group">
-      <div class="card card-santo">
-        <div class="card-header">• Padroeiro da Internet</div>
-        <div class="card-body">
-          <h3 class="card-title h5">São Carlo Acutis</h3>
-          <p class="card-text">Jovem italiano apaixonado por computação e pela Eucaristia. Criou um site catalogando milagres eucarísticos pelo mundo e dizia: "A Eucaristia é a minha autoestrada para o Céu".</p>
-        </div>
-        <div class="card-footer">
-          <a href="carlo-acutis.html" class="btn btn-card-santo">Ver detalhes</a>
+    <section class="banner py-5">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <p class="text-uppercase small fw-semibold mb-2 text-warning">Intercessores da Fé no Mundo Digital</p>
+            <h1 class="display-4 fw-bold">SANTOS CATÓLICOS & TECNOLOGIA</h1>
+            <p class="lead mb-0 texto-suave">Inovação, fé, conexão e evangelização através dos meios digitais.</p>
+          </div>
+          <div class="col-lg-5 text-center d-none d-lg-block">
+            <img src="images/logo.santos.jpg" alt="Logo" class="santos-logo">
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="card card-santo">
-        <div class="card-header">• Padroeiro dos Pesquisadores</div>
-        <div class="card-body">
-          <h3 class="card-title h5">Santo Isidoro de Sevilha</h3>
-          <p class="card-text">Arcebispo do século VII que escreveu as "Etimologias", uma enciclopédia com todo o saber de sua época — considerada a precursora dos bancos de dados modernos.</p>
+    <section class="container pb-5" id="patronos">
+      <h2 class="titulo-destaque mb-4">Patronos da Era Digital</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card card-santo h-100">
+            <img src="images/canonização.avif" class="card-img-top" alt="São Carlo Acutis">
+            <div class="card-header text-warning fw-bold">• Padroeiro da Internet</div>
+            <div class="card-body">
+              <h3 class="card-title h5 text-info">São Carlo Acutis</h3>
+              <p class="card-text">Jovem italiano apaixonado por computação e pela Eucaristia.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+              <button class="btn btn-outline-info btn-sm" onclick="mudarSecao('carlo-acutis')">Ver biografia</button>
+            </div>
+          </div>
         </div>
-        <div class="card-footer">
-          <a href="isidoro.html" class="btn btn-card-santo">Ver detalhes</a>
+        <div class="col-md-4">
+          <div class="card card-santo h-100">
+            <img src="images/isidoro.jpg" class="card-img-top" alt="Santo Isidoro de Sevilha">
+            <div class="card-header text-warning fw-bold">• Padroeiro dos Pesquisadores</div>
+            <div class="card-body">
+              <h3 class="card-title h5 text-info">Santo Isidoro de Sevilha</h3>
+              <p class="card-text">Criador das "Etimologias", enciclopédia precursora dos dados.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+              <button class="btn btn-outline-info btn-sm" onclick="mudarSecao('isidoro')">Ver biografia</button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div class="card card-santo">
-        <div class="card-header">• O Mensageiro Divino</div>
-        <div class="card-body">
-          <h3 class="card-title h5">São Gabriel Arcanjo</h3>
-          <p class="card-text">O mensageiro divino que anunciou a Boa Nova a Maria. É invocado como protetor de todos os profissionais de comunicação, telecomunicações e redes digitais.</p>
-        </div>
-        <div class="card-footer">
-          <a href="sao-gabriel.html" class="btn btn-card-santo">Ver detalhes</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Barra Lateral (Offcanvas) -->
-  <div class="offcanvas offcanvas-start offcanvas-santos" tabindex="-1" id="offCanvasMenu" aria-labelledby="offcanvasLabel">
-    <div class="offcanvas-header">
-      <h5 class="offcanvas-title" id="offcanvasLabel">Fé & Tecnologia</h5>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-    </div>
-    <div class="offcanvas-body d-flex flex-column justify-content-between">
-      <div>
-        <p class="texto-suave mb-3">
-          A tecnologia é um dom de Deus quando colocada a serviço da verdade, da caridade e da evangelização dos povos.
-        </p>
-
-        <hr style="border-color: rgba(255, 215, 0, 0.25);">
-
-        <h6 class="titulo-destaque mb-3 text-uppercase small fw-bold">Recursos Católicos</h6>
-        
-        <div class="list-group list-group-flush">
-          <a href="https://www.vatican.va" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action">
-            🇻🇦 Site Oficial do Vaticano
-          </a>
-          <a href="http://www.miracolieucaristici.org" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action">
-            ✨ Exposição Milagres Eucarísticos (Carlo Acutis)
-          </a>
-          <a href="https://www.cnbb.org.br" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action">
-            ✝️ CNBB - Igreja no Brasil
-          </a>
+        <div class="col-md-4">
+          <div class="card card-santo h-100">
+            <img src="images/gabriel-sao.jfif" class="card-img-top" alt="São Gabriel Arcanjo">
+            <div class="card-header text-warning fw-bold">• O Mensageiro Divino</div>
+            <div class="card-body">
+              <h3 class="card-title h5 text-info">São Gabriel Arcanjo</h3>
+              <p class="card-text">Protetor das telecomunicações e meios digitais.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+              <button class="btn btn-outline-info btn-sm" onclick="mudarSecao('sao-gabriel')">Ver biografia</button>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="mt-4">
-        <div class="p-3 rounded mb-3" style="background-color: rgba(255, 215, 0, 0.08); border: 1px dashed var(--tech-gold);">
-          <small class="texto-suave d-block text-center">"Todos nascem como originais, mas muitos morrem como fotocópias."<br><strong>— Carlo Acutis</strong></small>
+    <!-- Offcanvas Santos com links originais repostos -->
+    <div class="offcanvas offcanvas-start offcanvas-santos" tabindex="-1" id="offCanvasSantos">
+      <div class="offcanvas-header border-bottom border-warning">
+        <h5 class="offcanvas-title text-warning fw-bold">Fé & Tecnologia</h5>
+        <button type="button" class="btn-close filter-invert" data-bs-dismiss="offcanvas"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-grid mb-3">
+            <button type="button" class="btn btn-warning text-dark fw-bold py-2 shadow-sm" data-bs-dismiss="offcanvas" onclick="mudarSecao('guerra-santa')">
+              ⚔️ IR PARA GUERRA SANTA
+            </button>
+          </div>
+          <hr class="border-warning">
+          <h6 class="text-warning fw-bold text-uppercase small mb-3">Biografias Internas</h6>
+          <div class="list-group list-group-flush mb-4">
+            <a class="list-group-item list-group-item-action bg-transparent text-light" data-bs-dismiss="offcanvas" onclick="mudarSecao('carlo-acutis')">✨ São Carlo Acutis</a>
+            <a class="list-group-item list-group-item-action bg-transparent text-light" data-bs-dismiss="offcanvas" onclick="mudarSecao('isidoro')">📚 Santo Isidoro de Sevilha</a>
+            <a class="list-group-item list-group-item-action bg-transparent text-light" data-bs-dismiss="offcanvas" onclick="mudarSecao('sao-gabriel')">🕊️ São Gabriel Arcanjo</a>
+          </div>
+
+          <h6 class="text-warning fw-bold text-uppercase small mb-3">Recursos Católicos</h6>
+          <div class="list-group list-group-flush">
+            <a href="https://www.vatican.va" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action bg-transparent text-light">
+              🇻🇦 Site Oficial do Vaticano
+            </a>
+            <a href="http://www.miracolieucaristici.org" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action bg-transparent text-light">
+              ✨ Exposição Milagres Eucarísticos (Carlo Acutis)
+            </a>
+            <a href="https://www.cnbb.org.br" target="_blank" rel="noopener noreferrer" class="list-group-item list-group-item-action bg-transparent text-light">
+              ✝️ CNBB - Igreja no Brasil
+            </a>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <main class="container pb-5 text-center" id="milagres">
-    <h2 class="titulo-destaque">Santos Católicos — Tecnologia e Fé</h2>
-    <p class="texto-suave">Celebrando os patronos da era digital e a evangelização na internet</p>
-  </main>
+
+  <!-- =================================================================
+       BIOGRAFIA INDIVIDUAL 1: CARLO ACUTIS
+       ================================================================= -->
+  <div id="secao-carlo-acutis" class="view-secao">
+    <nav class="navbar navbar-expand-lg navbar-santos fixed-top text-uppercase">
+      <div class="container">
+        <button class="btn btn-outline-info me-3" onclick="mudarSecao('home-santos')">← Voltar</button>
+        <a class="navbar-brand text-info fw-bold">São Carlo Acutis</a>
+      </div>
+    </nav>
+    <div class="container py-5 mt-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <img src="images/canonização.avif" alt="São Carlo Acutis" class="img-biografia-santo">
+        </div>
+        <div class="col-lg-7">
+          <span class="badge bg-warning text-dark mb-2">Padroeiro da Internet</span>
+          <h1 class="titulo-destaque mb-3">São Carlo Acutis</h1>
+          <p class="lead text-light">Jovem programador italiano que dedicou a sua vida a evangelizar através da web, catalogando todos os milagres eucarísticos do mundo.</p>
+          <hr class="border-info">
+          <p class="texto-suave">"A Eucaristia é a minha autoestrada para o Céu." Ficou mundialmente conhecido por unir a paixão pela informática e criação de sites com uma fé profunda, simples e alegre, mostrando que a santidade é possível em pleno século XXI.</p>
+          <blockquote class="blockquote border-start border-warning ps-3 my-4 text-warning fst-italic">
+            "Todos nascem como originais, mas muitos morrem como fotocópias."
+          </blockquote>
+          <button class="btn btn-outline-info mt-2" onclick="mudarSecao('home-santos')">← Voltar aos Patronos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =================================================================
+       BIOGRAFIA INDIVIDUAL 2: SANTO ISIDORO DE SEVILHA
+       ================================================================= -->
+  <div id="secao-isidoro" class="view-secao">
+    <nav class="navbar navbar-expand-lg navbar-santos fixed-top text-uppercase">
+      <div class="container">
+        <button class="btn btn-outline-info me-3" onclick="mudarSecao('home-santos')">← Voltar</button>
+        <a class="navbar-brand text-info fw-bold">Santo Isidoro de Sevilha</a>
+      </div>
+    </nav>
+    <div class="container py-5 mt-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <img src="images/isidoro.jpg" alt="Santo Isidoro de Sevilha" class="img-biografia-santo">
+        </div>
+        <div class="col-lg-7">
+          <span class="badge bg-warning text-dark mb-2">Padroeiro dos Pesquisadores e Programadores</span>
+          <h1 class="titulo-destaque mb-3">Santo Isidoro de Sevilha</h1>
+          <p class="lead text-light">Arcebispo e Doutor da Igreja do século VII, autor da monumental obra enciclopédica "Etimologias", considerada a precursora dos bancos de dados modernos.</p>
+          <hr class="border-info">
+          <p class="texto-suave">É invocado como patrono dos utilizadores de computadores, programadores e da internet devido ao seu esforço titânico em compilar, indexar e organizar todo o conhecimento humano da Antiguidade num sistema lógico de consulta.</p>
+          <button class="btn btn-outline-info mt-3" onclick="mudarSecao('home-santos')">← Voltar aos Patronos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =================================================================
+       BIOGRAFIA INDIVIDUAL 3: SÃO GABRIEL ARCANJO
+       ================================================================= -->
+  <div id="secao-sao-gabriel" class="view-secao">
+    <nav class="navbar navbar-expand-lg navbar-santos fixed-top text-uppercase">
+      <div class="container">
+        <button class="btn btn-outline-info me-3" onclick="mudarSecao('home-santos')">← Voltar</button>
+        <a class="navbar-brand text-info fw-bold">São Gabriel Arcanjo</a>
+      </div>
+    </nav>
+    <div class="container py-5 mt-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <img src="images/gabriel-sao.jfif" alt="São Gabriel Arcanjo" class="img-biografia-santo">
+        </div>
+        <div class="col-lg-7">
+          <span class="badge bg-warning text-dark mb-2">Padroeiro das Telecomunicações</span>
+          <h1 class="titulo-destaque mb-3">São Gabriel Arcanjo</h1>
+          <p class="lead text-light">O mensageiro celestial que levou a Boa Nova a Nossa Senhora. Protetor das comunicações, transmissores e redes digitais.</p>
+          <hr class="border-info">
+          <p class="texto-suave">Sendo o portador das grandes mensagens divinas na Sagrada Escritura, foi proclamado pela Igreja como o intercessor oficial de todos os profissionais de rádio, televisão, telecomunicações e redes de informação.</p>
+          <button class="btn btn-outline-info mt-3" onclick="mudarSecao('home-santos')">← Voltar aos Patronos</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =================================================================
+       ESTRUTURA: GUERRA SANTA (HOME)
+       ================================================================= -->
+  <div id="secao-guerra-santa" class="view-secao">
+    <nav class="navbar navbar-expand-lg navbar-gs fixed-top text-uppercase">
+      <div class="container">
+        <button class="btn btn-outline-warning me-3 py-1 px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#offCanvasGuerra">☰</button>
+        <a class="navbar-brand" onclick="mudarSecao('guerra-santa')" style="cursor:pointer;">
+          <img src="images/logo guerra santa.jpg" alt="Logo" class="logo-navbar logo-navbar-gs">
+        </a>
+        <div class="collapse navbar-collapse" id="menuGuerra">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item"><a class="nav-link" onclick="mudarSecao('capitulo1')">A Convocação</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="mudarSecao('capitulo2')">As Cruzadas</a></li>
+            <li class="nav-item"><a class="nav-link" onclick="mudarSecao('capitulo3')">O Cerco Final</a></li>
+          </ul>
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-info btn-sm fw-bold text-dark" onclick="mudarSecao('home-santos')">✝️ Voltar para Santos</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+    
+    <header class="header-foto-gs"></header>
+
+    <section class="banner py-5">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <p class="text-uppercase small fw-semibold mb-2 text-warning">Batalha Épica dos Séculos • Lutem Pela Fé e Honra</p>
+            <h1 class="display-4 fw-bold">GUERRA SANTA</h1>
+            <p class="lead mb-0 text-light">Descubra a história, as ordens de cavalaria e as grandes batalhas medievais.</p>
+          </div>
+          <div class="col-lg-5 text-center d-none d-lg-block">
+            <img src="images/logo guerra santa.jpg" alt="Logo" class="gs-logo">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container pb-4">
+      <h2 class="titulo-dourado mb-4">Crônicas da Guerra</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card card-gs h-100">
+            <div class="card-header text-warning fw-bold">Capítulo I</div>
+            <div class="card-body">
+              <h3 class="card-title h5 text-warning">A Convocação</h3>
+              <p class="card-text">O chamado ecoa pelas cidadelas e reinos.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+              <button class="btn btn-outline-warning btn-sm" onclick="mudarSecao('capitulo1')">Ler crônica</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card card-gs h-100">
+            <div class="card-header text-warning fw-bold">Capítulo II</div>
+            <div class="card-body">
+              <h3 class="card-title h5 text-warning">A Cavalaria Sacra</h3>
+              <p class="card-text">O choque de aço no vale entre as fortalezas.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+              <button class="btn btn-outline-warning btn-sm" onclick="mudarSecao('capitulo2')">Ler crônica</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card card-gs h-100">
+            <div class="card-header text-warning fw-bold">Capítulo III</div>
+            <div class="card-body">
+              <h3 class="card-title h5 text-warning">A Fortaleza</h3>
+              <p class="card-text">O cerco final às muralhas e a luta pela glória.</p>
+            </div>
+            <div class="card-footer bg-transparent border-0 pb-3">
+              <button class="btn btn-outline-warning btn-sm" onclick="mudarSecao('capitulo3')">Ler crônica</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Formulário de Alistamento -->
+    <section id="secao-alistamento" class="container py-5">
+      <div class="pergaminho-alistamento mx-auto">
+        <h2 class="titulo-dourado text-center mb-4" style="font-family:'Georgia',serif;">FORMULÁRIO DE ALISTAMENTO</h2>
+        <form id="formAlistamento">
+          <div class="mb-3">
+            <label class="form-label text-warning">Nome do Recruta</label>
+            <input type="text" id="nomeRecruta" class="input-pergaminho" placeholder="Digite seu nome de guerra..." required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label text-warning">Ordem Desejada</label>
+            <select id="ordemDesejada" class="select-pergaminho" required>
+              <option value="Ordem do Leão Dourado">Ordem do Leão Dourado</option>
+              <option value="Ordem da Fênix de Fogo">Ordem da Fênix de Fogo</option>
+              <option value="Ordem dos Cavaleiros da Cruz">Ordem dos Cavaleiros da Cruz</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-alistar-fogo w-100">ALISTAR-SE</button>
+        </form>
+        <div id="mensagemJuramento" class="alert alert-warning mt-4 d-none text-center"></div>
+      </div>
+    </section>
+
+    <!-- Offcanvas Guerra Santa -->
+    <div class="offcanvas offcanvas-start offcanvas-gs" tabindex="-1" id="offCanvasGuerra">
+      <div class="offcanvas-header border-bottom border-warning">
+        <h5 class="offcanvas-title text-warning fw-bold">Arquivos da Ordem</h5>
+        <button type="button" class="btn-close filter-invert" data-bs-dismiss="offcanvas"></button>
+      </div>
+      <div class="offcanvas-body d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-grid mb-3">
+            <button type="button" class="btn btn-info text-dark fw-bold py-2 shadow-sm" data-bs-dismiss="offcanvas" onclick="mudarSecao('home-santos')">
+              ✝️ VOLTAR PARA SANTOS CATÓLICOS
+            </button>
+          </div>
+          <hr class="border-warning">
+          <h6 class="text-warning fw-bold text-uppercase small mb-3">Crônicas</h6>
+          <div class="list-group list-group-flush">
+            <a class="list-group-item list-group-item-action bg-transparent text-light" data-bs-dismiss="offcanvas" onclick="mudarSecao('capitulo1')">⚔️ Capítulo I: A Convocação</a>
+            <a class="list-group-item list-group-item-action bg-transparent text-light" data-bs-dismiss="offcanvas" onclick="mudarSecao('capitulo2')">🐎 Capítulo II: As Cruzadas</a>
+            <a class="list-group-item list-group-item-action bg-transparent text-light" data-bs-dismiss="offcanvas" onclick="mudarSecao('capitulo3')">🏰 Capítulo III: O Cerco Final</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- =================================================================
+       CAPÍTULOS DA GUERRA SANTA
+       ================================================================= -->
+  <div id="secao-capitulo1" class="view-secao">
+    <nav class="navbar navbar-expand-lg navbar-gs fixed-top text-uppercase">
+      <div class="container">
+        <button class="btn btn-outline-warning me-3" onclick="mudarSecao('guerra-santa')">← Voltar</button>
+        <a class="navbar-brand text-warning fw-bold">Capítulo I: A Convocação</a>
+      </div>
+    </nav>
+    <div class="container py-5 mt-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <img src="images/banner guerra santa.jpg" alt="A Convocação" class="img-biografia-santo border-warning">
+        </div>
+        <div class="col-lg-7">
+          <h1 class="titulo-dourado mb-3">Capítulo I: A Convocação</h1>
+          <p class="lead text-light">O chamado ecoa pelas cidadelas. Cavaleiros, arqueiros e escudeiros erguem os seus estandartes rumo ao campo de batalha.</p>
+          <hr class="border-warning">
+          <button class="btn btn-outline-warning mt-2" onclick="mudarSecao('guerra-santa')">← Voltar à Guerra Santa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="secao-capitulo2" class="view-secao">
+    <nav class="navbar navbar-expand-lg navbar-gs fixed-top text-uppercase">
+      <div class="container">
+        <button class="btn btn-outline-warning me-3" onclick="mudarSecao('guerra-santa')">← Voltar</button>
+        <a class="navbar-brand text-warning fw-bold">Capítulo II: As Cruzadas</a>
+      </div>
+    </nav>
+    <div class="container py-5 mt-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <img src="images/cavalaria.jpg" alt="As Cruzadas" class="img-biografia-santo border-warning">
+        </div>
+        <div class="col-lg-7">
+          <h1 class="titulo-dourado mb-3">Capítulo II: As Cruzadas</h1>
+          <p class="lead text-light">No vale entre as fortalezas, aço contra aço decide o destino das rotas sagradas sob céus cobertos de fumaça e glória.</p>
+          <hr class="border-warning">
+          <button class="btn btn-outline-warning mt-2" onclick="mudarSecao('guerra-santa')">← Voltar à Guerra Santa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="secao-capitulo3" class="view-secao">
+    <nav class="navbar navbar-expand-lg navbar-gs fixed-top text-uppercase">
+      <div class="container">
+        <button class="btn btn-outline-warning me-3" onclick="mudarSecao('guerra-santa')">← Voltar</button>
+        <a class="navbar-brand text-warning fw-bold">Capítulo III: O Cerco Final</a>
+      </div>
+    </nav>
+    <div class="container py-5 mt-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-5">
+          <img src="images/fortaleza.jpg" alt="O Cerco Final" class="img-biografia-santo border-warning">
+        </div>
+        <div class="col-lg-7">
+          <h1 class="titulo-dourado mb-3">Capítulo III: O Cerco Final</h1>
+          <p class="lead text-light">O cerco final às muralhas antigas: estratégias de guerra, honra inabalável e a luta pela glória eterna.</p>
+          <hr class="border-warning">
+          <button class="btn btn-outline-warning mt-2" onclick="mudarSecao('guerra-santa')">← Voltar à Guerra Santa</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="js/bootstrap.bundle.min.js"></script>
+  <script>
+    function mudarSecao(idSecao) {
+      const secoes = document.querySelectorAll('.view-secao');
+      secoes.forEach(s => s.classList.remove('ativo'));
+
+      const alvo = document.getElementById('secao-' + idSecao);
+      if (alvo) {
+        alvo.classList.add('ativo');
+      }
+
+      const body = document.body;
+      if (idSecao.includes('guerra-santa') || idSecao.includes('capitulo')) {
+        body.classList.remove('tema-santos');
+        body.classList.add('tema-guerra');
+      } else {
+        body.classList.remove('tema-guerra');
+        body.classList.add('tema-santos');
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('formAlistamento').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const nome = document.getElementById('nomeRecruta').value.trim();
+      const ordem = document.getElementById('ordemDesejada').value;
+      const msg = document.getElementById('mensagemJuramento');
+
+      if (nome) {
+        msg.innerHTML = `⚔️ <strong>Juramento Aceito!</strong><br>Saudações, <strong>${nome}</strong>. Pertences agora à <strong>${ordem}</strong>!`;
+        msg.classList.remove('d-none');
+        document.getElementById('nomeRecruta').value = '';
+      }
+    });
+  </script>
 </body>
 </html>
